@@ -2,6 +2,10 @@
 #! /bin/sh
 #
 
+# epel
+echo "Don't need epel, Docker is OK."
+rm -rf /etc/yum.repo.d/epel*
+
 echo "Let's begin..."
 echo "Update System"
 yum clean all
@@ -17,9 +21,17 @@ timedatectl
 systemctl start tmp.mount
 systemctl enable tmp.mount
 
+# swap file
+fallocate -l 64M /swap
+chmod 600 /swap
+mkswap /swap
+swapon /swap
+echo "/swap	none	swap	sw	0 0" >> /etc/fstab
+
 # journal
 journalctl --vacuum-time=1d
 journalctl --vacuum-size=100M
+sed -i "s|#SystemMaxUse=.*|SystemMaxUse=100M|i" /etc/systemd/journald.conf
 
 # Clean aegis quartz aliservice
 echo "Clean aegis quartz aliservice"
