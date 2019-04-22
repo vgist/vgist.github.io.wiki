@@ -50,7 +50,21 @@ swapon /swap
 echo "/swap	none	swap	sw	0 0" >> /etc/fstab
 
 # journal
+echo "reduce journal size"
 journalctl --vacuum-time=1d
 journalctl --vacuum-size=100M
 sed -i "s|#SystemMaxUse=.*|SystemMaxUse=100M|i" /etc/systemd/journald.conf
+
+# systemd ulimit
+sed -i "s|#DefaultLimitNOFILE.*|DefaultLimitNOFILE=65535|i" /etc/systemd/system.conf
+sed -i "s|#DefaultLimitNPROC.*|DefaultLimitNPROC=65535|i" /etc/systemd/system.conf
+echo "*          soft    nproc     65535" > /etc/security/limits.d/20-nproc.conf
+echo "root       soft    nproc     unlimited" >> /etc/security/limits.d/20-nproc.conf
+
+# Don't need firewalld, iptables is OK
+echo "remove firewalld"
+yum remove firewalld -y
+yum install iptables-services -y
+
+yum autoremove -y
 ```
